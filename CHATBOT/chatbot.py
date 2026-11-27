@@ -1,45 +1,41 @@
 """
-AI Chatbot with LangChain - Beginner Project
-----------------------------------------------
-A simple conversational chatbot that remembers chat history.
-Uses Groq's free-tier API (fast + free Llama models) via LangChain.
-
-Why Groq instead of OpenAI?
-- Free tier available (no credit card needed for basic use)
-- Very fast responses
-- Works the same way LangChain talks to any LLM provider
-
-SETUP STEPS (do this before running):
-1. Create a free account at https://console.groq.com
-2. Get an API key from the dashboard
-3. Install required packages:
-       pip install langchain langchain-groq python-dotenv
-4. Create a file named ".env" in this same folder with this line:
-       GROQ_API_KEY=your_key_here
+AI Course Advisor Chatbot (Terminal / CLI Version)
+-------------------------------------------------
+An interactive terminal chatbot that remembers conversation history.
+Uses Groq API via LangChain.
 """
 
 import os
+import sys
+
+# Ensure UTF-8 output encoding on Windows consoles
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
-# ---- Step 1: Load the API key from .env file ----
+# Load environment variables
 load_dotenv()
 api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
-    raise ValueError(
-        "No API key found! Create a .env file with GROQ_API_KEY=your_key_here"
-    )
+    print("\n[ERROR] GROQ_API_KEY not found!")
+    print("Please ensure your .env file has: GROQ_API_KEY=your_key_here\n")
+    sys.exit(1)
 
-# ---- Step 2: Set up the LLM (the "brain" of the chatbot) ----
+# Set up the LLM
 llm = ChatGroq(
     groq_api_key=api_key,
-    model="openai/gpt-oss-120b",     # largest model available on this account
-    temperature=0.7                  # 0 = very predictable, 1 = more creative
+    model="openai/gpt-oss-120b",
+    temperature=0.7
 )
 
-# ---- Step 3: Set up a system message (defines the bot's personality/role) ----
+# Set up system personality
 system_prompt = SystemMessage(
     content=(
         "You are a friendly academic advisor chatbot for engineering students. "
@@ -48,33 +44,39 @@ system_prompt = SystemMessage(
     )
 )
 
-# ---- Step 4: Keep track of conversation history (this gives the bot "memory") ----
 chat_history = [system_prompt]
 
 
 def chat():
-    print("=" * 50)
-    print(" AI Course Advisor Chatbot (LangChain + Groq)")
-    print(" Type 'quit' to exit")
-    print("=" * 50)
+    print("\n" + "=" * 55)
+    print("   AI Course Advisor Chatbot (Terminal Mode)")
+    print("   Type 'quit' or 'exit' (or press Ctrl+C) to exit")
+    print("=" * 55 + "\n")
 
     while True:
-        user_input = input("\nYou: ")
-
-        if user_input.lower() in ["quit", "exit"]:
-            print("Bot: Goodbye! Good luck with your studies!")
+        try:
+            user_input = input("You: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            print("\n\nBot: Goodbye! Good luck with your studies!")
             break
 
-        # Add the user's message to history
+        if not user_input:
+            continue
+
+        if user_input.lower() in ["quit", "exit", "q"]:
+            print("\nBot: Goodbye! Good luck with your studies!")
+            break
+
         chat_history.append(HumanMessage(content=user_input))
 
-        # Send the whole conversation so far to the LLM
-        response = llm.invoke(chat_history)
-
-        # Add the bot's reply to history too (so it remembers it next turn)
-        chat_history.append(AIMessage(content=response.content))
-
-        print(f"Bot: {response.content}")
+        try:
+            print("\nBot is thinking...", end="\r", flush=True)
+            response = llm.invoke(chat_history)
+            reply = response.content
+            chat_history.append(AIMessage(content=reply))
+            print(f"Bot: {reply}\n")
+        except Exception as e:
+            print(f"\n[Error communicating with Groq API]: {e}\n")
 
 
 if __name__ == "__main__":

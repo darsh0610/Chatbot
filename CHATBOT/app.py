@@ -116,6 +116,14 @@ def catch_all(path):
 
 
 if __name__ == "__main__":
-    print("\n[OK] AI Course Advisor is running!")
-    print("   Open your browser at: http://localhost:5000\n")
-    app.run(debug=True, port=5000)
+    import sys
+    if "--cli" in sys.argv or "-c" in sys.argv or "cli" in sys.argv:
+        from chatbot import chat
+        chat()
+    else:
+        print("\n[OK] AI Course Advisor web server is running!")
+        print("   -> Web UI: http://localhost:5000")
+        print("   -> To chat directly in the terminal: python chatbot.py\n")
+        app.run(debug=True, port=5000)
+
+
