@@ -222,6 +222,13 @@ function appendWelcome() {
 }
 
 function formatText(text) {
+  if (window.marked && typeof window.marked.parse === 'function') {
+    marked.setOptions({
+      breaks: true,
+      gfm: true
+    });
+    return marked.parse(text);
+  }
   // Basic markdown-like formatting
   return text
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')

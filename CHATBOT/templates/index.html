@@ -302,17 +302,39 @@ html, body {
 }
 
 /* Code & Formatting */
-.bot .bubble p { margin-bottom: 10px; }
+.bot .bubble p { margin-bottom: 12px; }
 .bot .bubble p:last-child { margin-bottom: 0; }
-.bot .bubble ul, .bot .bubble ol { padding-left: 20px; margin-bottom: 10px; }
-.bot .bubble li { margin-bottom: 4px; }
+.bot .bubble h1, .bot .bubble h2, .bot .bubble h3, .bot .bubble h4 {
+  color: #ffffff; margin: 16px 0 8px 0; font-weight: 600; letter-spacing: -0.2px;
+}
+.bot .bubble h1:first-child, .bot .bubble h2:first-child, .bot .bubble h3:first-child { margin-top: 0; }
+.bot .bubble ul, .bot .bubble ol { padding-left: 22px; margin-bottom: 12px; }
+.bot .bubble li { margin-bottom: 6px; line-height: 1.65; }
 .bot .bubble strong { color: #ffffff; font-weight: 600; }
+.bot .bubble table {
+  width: 100%; border-collapse: collapse; margin: 14px 0;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow: hidden; font-size: 13.5px;
+}
+.bot .bubble th, .bot .bubble td {
+  padding: 10px 14px; border: 1px solid var(--border); text-align: left;
+}
+.bot .bubble th { background: #121218; color: #ffffff; font-weight: 600; }
+.bot .bubble blockquote {
+  border-left: 3px solid var(--accent); padding-left: 12px; margin: 10px 0; color: var(--text-2);
+}
 
 .bot .bubble code {
   background: var(--code-bg); padding: 3px 8px;
   border-radius: 5px; font-size: 13px; font-family: 'JetBrains Mono', monospace;
   color: #ffffff; border: 1px solid var(--border-muted);
 }
+.bot .bubble pre {
+  background: var(--code-bg); border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm); padding: 12px 14px; margin: 12px 0;
+  overflow-x: auto;
+}
+.bot .bubble pre code { background: transparent; padding: 0; border: none; }
 
 /* Typing indicator */
 .typing-bubble {
@@ -402,6 +424,7 @@ html, body {
   .welcome-title { font-size: 20px; }
 }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
   <div class="app-wrapper">
@@ -412,7 +435,6 @@ html, body {
           <div class="logo-icon">C</div>
           <div>
             <span class="logo-title">Cursor AI</span>
-            <span class="logo-sub">Pitch Black OLED</span>
           </div>
         </div>
       </div>
@@ -530,7 +552,7 @@ html, body {
         <!-- Cursor Welcome Screen -->
         <div class="welcome-block">
           <div class="welcome-avatar">⚡</div>
-          <h1 class="welcome-title">Cursor AI Academic Agent</h1>
+          <h1 class="welcome-title">Welcome to Cursor AI</h1>
           <p class="welcome-sub">Ask questions about your courses, study plans, career paths, or technical guidance.</p>
           <div class="welcome-chips">
             <span class="chip" data-msg="What should I study in 2nd year CS?">@study-plan</span>
@@ -836,7 +858,7 @@ function appendWelcome() {
   el.className = 'welcome-block';
   el.innerHTML = `
     <div class="welcome-avatar">⚡</div>
-    <h1 class="welcome-title">Cursor AI Academic Agent</h1>
+    <h1 class="welcome-title">Welcome to Cursor AI</h1>
     <p class="welcome-sub">Ask questions about your courses, study plans, career paths, or technical guidance.</p>
     <div class="welcome-chips">
       <span class="chip" data-msg="What should I study in 2nd year CS?">@study-plan</span>
@@ -850,6 +872,13 @@ function appendWelcome() {
 }
 
 function formatText(text) {
+  if (window.marked && typeof window.marked.parse === 'function') {
+    marked.setOptions({
+      breaks: true,
+      gfm: true
+    });
+    return marked.parse(text);
+  }
   return text
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
